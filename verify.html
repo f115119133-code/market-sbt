@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>合作主辦查驗頁｜全台文創市集出攤紀錄章</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
+    background: #f3f7f4;
+    color: #163026;
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+  }
+  nav {
+    background: #144533;
+    color: #fff;
+    padding: 0.9rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  nav .brand { font-weight: 700; font-size: 1.05rem; }
+  nav .links { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  nav a {
+    color: #d8efe4;
+    text-decoration: none;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
+  }
+  nav a.active, nav a:hover { background: #1f6349; color: #fff; }
+  main { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+  .card {
+    background: #fff;
+    border: 1px solid #d1e2d8;
+    border-radius: 12px;
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 2px 8px rgba(20, 69, 51, 0.05);
+  }
+  h1 { margin: 0 0 0.4rem; font-size: 1.6rem; color: #144533; }
+  h2 { margin: 0 0 0.8rem; font-size: 1.2rem; color: #1a543f; }
+  .subtitle { color: #4d6b5f; margin: 0 0 1.2rem; font-size: 0.95rem; }
+  label { display: block; font-weight: 600; margin: 0.8rem 0 0.3rem; font-size: 0.95rem; }
+  input, select {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #b9cfc2;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+  }
+  button {
+    margin-top: 1rem;
+    background: #144533;
+    color: #fff;
+    border: none;
+    padding: 0.65rem 1.3rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: #1d5d45; }
+  button:disabled { background: #9db5aa; cursor: not-allowed; }
+  button.secondary { background: #e6f0ea; color: #144533; }
+  button.secondary:hover { background: #d4e6dc; }
+  .status {
+    margin-top: 0.9rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    background: #eef5f1;
+    font-size: 0.92rem;
+    overflow-wrap: anywhere;
+  }
+  .status.ok { background: #e3f5ea; color: #115532; border: 1px solid #b6e0c5; }
+  .status.err { background: #fdeaea; color: #8c2323; border: 1px solid #f0c2c2; }
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: #e3f5ea;
+    color: #144533;
+  }
+  .stamp-img {
+    display: block;
+    max-width: 14rem;
+    border-radius: 10px;
+    border: 1px solid #d1e2d8;
+    margin: 0.8rem 0;
+  }
+  .tier-list { list-style: none; padding: 0; margin: 0.8rem 0 0; }
+  .tier-list li {
+    padding: 0.55rem 0.8rem;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    border: 1px solid #d8e6de;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tier-list li.unlocked { background: #e3f5ea; border-color: #7cc49b; font-weight: 600; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; overflow-wrap: anywhere; }
+  a.link { color: #145a40; text-decoration: underline; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.8rem; }
+  .stat-box { background: #f5faf7; border: 1px solid #d6e6dd; border-radius: 10px; padding: 0.9rem; }
+  .stat-box .label { font-size: 0.85rem; color: #4d6b5f; }
+  .stat-box .value { font-size: 1.5rem; font-weight: 700; color: #144533; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
+</head>
+<body>
+<nav>
+  <div class="brand">全台文創市集｜出攤紀錄章 (SBT)</div>
+  <div class="links">
+    <a href="organizer.html">主辦方發章頁</a>
+    <a href="vendor.html">攤商紀錄頁</a>
+    <a href="verify.html" class="active">合作主辦查驗頁</a>
+  </div>
+</nav>
+<main>
+  <div class="card">
+    <span class="badge">免連錢包・公開唯讀查驗</span>
+    <h1>合作主辦跨單位查驗</h1>
+    <p class="subtitle">模擬 B 主辦查驗攤商的出攤經歷。只需輸入攤商的公開錢包地址，即可直接從 Ethereum Sepolia 區塊鏈核對章數與發章來源。</p>
+    <label for="queryAddr">輸入攤商錢包地址</label>
+    <input id="queryAddr" type="text" placeholder="0x...">
+    <button id="verifyBtn">查詢出攤紀錄</button>
+    <div id="verifyStatus" class="status" hidden></div>
+  </div>
+
+  <div class="card" id="resultCard" hidden>
+    <h2>查驗結果</h2>
+    <div class="grid">
+      <div class="stat-box">
+        <div class="label">已驗證紀錄章數量</div>
+        <div class="value" id="vCount">0 枚</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">全合約累計發章數</div>
+        <div class="value" id="vTotal">0 枚</div>
+      </div>
+    </div>
+    <p style="margin-top:1rem;"><strong>發章來源（合約主辦方地址）：</strong><br><span class="mono" id="vOwner">-</span></p>
+    <p><strong>合約地址：</strong><br><span class="mono">0xA5909c0D187d3A87a582Db181B189eF2941459E8</span></p>
+    <p>
+      <a class="link" target="_blank" rel="noreferrer" href="https://sepolia.etherscan.io/address/0xA5909c0D187d3A87a582Db181B189eF2941459E8">查看合約所有交易 (Etherscan)</a>｜
+      <a class="link" target="_blank" rel="noreferrer" href="https://ipfs.io/ipfs/bafkreihh4crgrzdhhrzuy46p66ntx562sed3fesitlppouu4tutkrqlw6u">查看 Metadata JSON</a>｜
+      <a class="link" target="_blank" rel="noreferrer" href="https://ipfs.io/ipfs/bafybeigrqw2lcfsabkamsnuuelrcjjjjhghtxa3cqgt22tcsc2dcywfj54">查看紀錄章原圖</a>
+    </p>
+    <p class="subtitle" style="margin-top:0.8rem;">※ 本頁僅提供鏈上紀錄查驗參考，不處理報名付款、扣款或保證防詐。</p>
+  </div>
+</main>
+<script>
+
+const CONFIG = {
+  contractAddress: "0xA5909c0D187d3A87a582Db181B189eF2941459E8",
+  imageCid: "bafybeigrqw2lcfsabkamsnuuelrcjjjjhghtxa3cqgt22tcsc2dcywfj54",
+  metadataCid: "bafkreihh4crgrzdhhrzuy46p66ntx562sed3fesitlppouu4tutkrqlw6u",
+  metadataUri: "ipfs://bafkreihh4crgrzdhhrzuy46p66ntx562sed3fesitlppouu4tutkrqlw6u",
+  gateway: "https://ipfs.io/ipfs/",
+  rpcUrl: "https://ethereum-sepolia-rpc.publicnode.com",
+  chainIdHex: "0xaa36a7", // Sepolia
+  abi: [
+    "function mintStamp(address vendor, string calldata metadataURI) external returns (uint256)",
+    "function balanceOf(address owner) view returns (uint256)",
+    "function owner() view returns (address)",
+    "function totalMinted() view returns (uint256)",
+    "function tokenURI(uint256 tokenId) view returns (string)",
+    "event StampMinted(address indexed vendor, uint256 indexed tokenId, string metadataURI)"
+  ]
+};
+
+const verifyBtn = document.getElementById("verifyBtn");
+const verifyStatus = document.getElementById("verifyStatus");
+const resultCard = document.getElementById("resultCard");
+
+verifyBtn.onclick = async () => {
+  const addr = document.getElementById("queryAddr").value.trim();
+  if (!ethers.isAddress(addr)) {
+    verifyStatus.hidden = false;
+    verifyStatus.className = "status err";
+    verifyStatus.textContent = "請輸入正確的攤商錢包地址（0x 開頭，42 碼）。";
+    return;
+  }
+  try {
+    verifyStatus.hidden = false;
+    verifyStatus.className = "status";
+    verifyStatus.textContent = "正在從 Sepolia 測試網讀取資料...";
+    const provider = new ethers.JsonRpcProvider(CONFIG.rpcUrl);
+    const contract = new ethers.Contract(CONFIG.contractAddress, CONFIG.abi, provider);
+
+    const [bal, owner, total] = await Promise.all([
+      contract.balanceOf(addr),
+      contract.owner(),
+      contract.totalMinted()
+    ]);
+
+    document.getElementById("vCount").textContent = `${Number(bal)} 枚`;
+    document.getElementById("vTotal").textContent = `${Number(total)} 枚`;
+    document.getElementById("vOwner").textContent = owner;
+    resultCard.hidden = false;
+    verifyStatus.className = "status ok";
+    verifyStatus.textContent = "查驗完成！資料直接來自 Ethereum Sepolia 區塊鏈。";
+  } catch (err) {
+    verifyStatus.className = "status err";
+    verifyStatus.textContent = "查詢失敗：" + (err.shortMessage || err.message);
+  }
+};
+</script>
+</body>
+</html>

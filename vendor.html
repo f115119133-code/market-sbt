@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>攤商紀錄頁｜全台文創市集出攤紀錄章</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
+    background: #f3f7f4;
+    color: #163026;
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+  }
+  nav {
+    background: #144533;
+    color: #fff;
+    padding: 0.9rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  nav .brand { font-weight: 700; font-size: 1.05rem; }
+  nav .links { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  nav a {
+    color: #d8efe4;
+    text-decoration: none;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
+  }
+  nav a.active, nav a:hover { background: #1f6349; color: #fff; }
+  main { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+  .card {
+    background: #fff;
+    border: 1px solid #d1e2d8;
+    border-radius: 12px;
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 2px 8px rgba(20, 69, 51, 0.05);
+  }
+  h1 { margin: 0 0 0.4rem; font-size: 1.6rem; color: #144533; }
+  h2 { margin: 0 0 0.8rem; font-size: 1.2rem; color: #1a543f; }
+  .subtitle { color: #4d6b5f; margin: 0 0 1.2rem; font-size: 0.95rem; }
+  label { display: block; font-weight: 600; margin: 0.8rem 0 0.3rem; font-size: 0.95rem; }
+  input, select {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #b9cfc2;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+  }
+  button {
+    margin-top: 1rem;
+    background: #144533;
+    color: #fff;
+    border: none;
+    padding: 0.65rem 1.3rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: #1d5d45; }
+  button:disabled { background: #9db5aa; cursor: not-allowed; }
+  button.secondary { background: #e6f0ea; color: #144533; }
+  button.secondary:hover { background: #d4e6dc; }
+  .status {
+    margin-top: 0.9rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    background: #eef5f1;
+    font-size: 0.92rem;
+    overflow-wrap: anywhere;
+  }
+  .status.ok { background: #e3f5ea; color: #115532; border: 1px solid #b6e0c5; }
+  .status.err { background: #fdeaea; color: #8c2323; border: 1px solid #f0c2c2; }
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: #e3f5ea;
+    color: #144533;
+  }
+  .stamp-img {
+    display: block;
+    max-width: 14rem;
+    border-radius: 10px;
+    border: 1px solid #d1e2d8;
+    margin: 0.8rem 0;
+  }
+  .tier-list { list-style: none; padding: 0; margin: 0.8rem 0 0; }
+  .tier-list li {
+    padding: 0.55rem 0.8rem;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    border: 1px solid #d8e6de;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tier-list li.unlocked { background: #e3f5ea; border-color: #7cc49b; font-weight: 600; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; overflow-wrap: anywhere; }
+  a.link { color: #145a40; text-decoration: underline; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.8rem; }
+  .stat-box { background: #f5faf7; border: 1px solid #d6e6dd; border-radius: 10px; padding: 0.9rem; }
+  .stat-box .label { font-size: 0.85rem; color: #4d6b5f; }
+  .stat-box .value { font-size: 1.5rem; font-weight: 700; color: #144533; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
+</head>
+<body>
+<nav>
+  <div class="brand">全台文創市集｜出攤紀錄章 (SBT)</div>
+  <div class="links">
+    <a href="organizer.html">主辦方發章頁</a>
+    <a href="vendor.html" class="active">攤商紀錄頁</a>
+    <a href="verify.html">合作主辦查驗頁</a>
+  </div>
+</nav>
+<main>
+  <div class="card">
+    <span class="badge">攤商專屬頁面｜不可轉讓憑證</span>
+    <h1>我的出攤紀錄與福利</h1>
+    <p class="subtitle">請連接「帳號 2（攤商錢包）」，系統將自動從 Ethereum Sepolia 讀取您的累積章數與解鎖權益。</p>
+    <button id="connectBtn">連接 MetaMask（攤商帳號）</button>
+    <div id="walletStatus" class="status">尚未連接錢包。</div>
+  </div>
+
+  <div class="card" id="resultCard" hidden>
+    <h2>目前累積狀態</h2>
+    <div class="grid">
+      <div class="stat-box">
+        <div class="label">目前持有紀錄章</div>
+        <div class="value" id="stampCount">0 枚</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">最高已解鎖等級</div>
+        <div class="value" id="tierLabel" style="font-size:1.15rem;padding-top:0.3rem;">尚未累積</div>
+      </div>
+    </div>
+
+    <ul class="tier-list">
+      <li id="tier1"><span>1 枚｜出攤經歷可被其他合作主辦公開查驗</span><span id="t1s">未達成</span></li>
+      <li id="tier3"><span>3 枚｜享下一場市集優先報名資格</span><span id="t3s">未達成</span></li>
+      <li id="tier5"><span>5 枚｜報名費折扣資格（例 9 折）與優先選位</span><span id="t5s">未達成</span></li>
+    </ul>
+
+    <img class="stamp-img" src="https://ipfs.io/ipfs/bafybeigrqw2lcfsabkamsnuuelrcjjjjhghtxa3cqgt22tcsc2dcywfj54" alt="出攤紀錄章">
+    <p>
+      <a class="link" target="_blank" rel="noreferrer" href="https://ipfs.io/ipfs/bafkreihh4crgrzdhhrzuy46p66ntx562sed3fesitlppouu4tutkrqlw6u">查看 Metadata JSON</a>｜
+      <a id="etherscanLink" class="link" target="_blank" rel="noreferrer" href="https://sepolia.etherscan.io/address/0xA5909c0D187d3A87a582Db181B189eF2941459E8">查看合約紀錄</a>
+    </p>
+  </div>
+</main>
+<script>
+
+const CONFIG = {
+  contractAddress: "0xA5909c0D187d3A87a582Db181B189eF2941459E8",
+  imageCid: "bafybeigrqw2lcfsabkamsnuuelrcjjjjhghtxa3cqgt22tcsc2dcywfj54",
+  metadataCid: "bafkreihh4crgrzdhhrzuy46p66ntx562sed3fesitlppouu4tutkrqlw6u",
+  metadataUri: "ipfs://bafkreihh4crgrzdhhrzuy46p66ntx562sed3fesitlppouu4tutkrqlw6u",
+  gateway: "https://ipfs.io/ipfs/",
+  rpcUrl: "https://ethereum-sepolia-rpc.publicnode.com",
+  chainIdHex: "0xaa36a7", // Sepolia
+  abi: [
+    "function mintStamp(address vendor, string calldata metadataURI) external returns (uint256)",
+    "function balanceOf(address owner) view returns (uint256)",
+    "function owner() view returns (address)",
+    "function totalMinted() view returns (uint256)",
+    "function tokenURI(uint256 tokenId) view returns (string)",
+    "event StampMinted(address indexed vendor, uint256 indexed tokenId, string metadataURI)"
+  ]
+};
+
+const connectBtn = document.getElementById("connectBtn");
+const walletStatus = document.getElementById("walletStatus");
+const resultCard = document.getElementById("resultCard");
+
+connectBtn.onclick = async () => {
+  if (!window.ethereum) {
+    walletStatus.className = "status err";
+    walletStatus.textContent = "找不到 MetaMask 擴充功能，請先安裝並解鎖。";
+    return;
+  }
+  try {
+    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CONFIG.chainIdHex }] }).catch(() => {});
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    await provider.send("eth_requestAccounts", []);
+    const signer = await provider.getSigner();
+    const userAddr = await signer.getAddress();
+    const contract = new ethers.Contract(CONFIG.contractAddress, CONFIG.abi, provider);
+
+    walletStatus.className = "status ok";
+    walletStatus.innerHTML = `已登入攤商帳號：<span class="mono">${userAddr}</span>`;
+
+    const balance = Number(await contract.balanceOf(userAddr));
+    document.getElementById("stampCount").textContent = `${balance} 枚`;
+
+    let tierText = "尚未累積";
+    if (balance >= 5) tierText = "5 枚（折扣＋優先選位）";
+    else if (balance >= 3) tierText = "3 枚（優先報名）";
+    else if (balance >= 1) tierText = "1 枚（可跨主辦查驗）";
+    document.getElementById("tierLabel").textContent = tierText;
+
+    const updateTier = (id, statusId, ok) => {
+      document.getElementById(id).className = ok ? "unlocked" : "";
+      document.getElementById(statusId).textContent = ok ? "已解鎖 ✓" : "未達成";
+    };
+    updateTier("tier1", "t1s", balance >= 1);
+    updateTier("tier3", "t3s", balance >= 3);
+    updateTier("tier5", "t5s", balance >= 5);
+
+    document.getElementById("etherscanLink").href = `https://sepolia.etherscan.io/address/${userAddr}#nfttransfers`;
+    resultCard.hidden = false;
+  } catch (err) {
+    walletStatus.className = "status err";
+    walletStatus.textContent = "查詢失敗：" + (err.shortMessage || err.message);
+  }
+};
+</script>
+</body>
+</html>
